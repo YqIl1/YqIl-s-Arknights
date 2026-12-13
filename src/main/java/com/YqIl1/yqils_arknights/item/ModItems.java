@@ -61,4 +61,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> CEOBE_SPEAR = ITEMS.register("ceobe_spear",
             () -> new com.YqIl1.yqils_arknights.item.custom.CeobeSpearItem(new Item.Properties()));
+
+    // Quick Combat Ration: food, eaten fast (like dried kelp); restores SP to the current skill weapon.
+    public static final RegistryObject<Item> QUICK_COMBAT_RATION = ITEMS.register("quick_combat_ration",
+            () -> new QuickCombatRationItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(12).saturationMod(0.6F).fast().build())));
 }

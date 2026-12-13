@@ -7,7 +7,8 @@ public enum PrtsCommand {
     STAY("stay"),      // hold position
     FOLLOW("follow"),  // cancel orders, back to following the owner
     MOVE("move"),      // walk to the block under the crosshair, then hold there
-    SKILLS("skills");  // the old PRTS: activate every ready skill item in the inventory
+    SKILLS("skills"),  // the old PRTS: activate every ready skill item in the inventory
+    SUMMON("summon");  // teleport every unit farther than 16 blocks to near the player, then follow
 
     public final String id;
 

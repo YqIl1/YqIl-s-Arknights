@@ -8,7 +8,6 @@ import com.YqIl1.yqils_arknights.effect.custom.LapplandBladePowerEffect;
 import com.YqIl1.yqils_arknights.effect.custom.MlynarPowerEffect;
 import com.YqIl1.yqils_arknights.effect.custom.NCDeerFanPowerEffect;
 import com.YqIl1.yqils_arknights.effect.custom.NearlShieldPowerEffect;
-import com.YqIl1.yqils_arknights.effect.custom.StunEffect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -48,15 +47,10 @@ public class ModEffects {
     public static final RegistryObject<MobEffect> NEARL_SHIELD_POWER = MOB_EFFECTS.register("nearl_shield_power",
             () -> new NearlShieldPowerEffect(MobEffectCategory.BENEFICIAL, 0x8FD1E0));
 
-    // Disables the target's AI for the effect's duration. G
-    public static final RegistryObject<MobEffect> STUN = MOB_EFFECTS.register("stun",
-            () -> new StunEffect(MobEffectCategory.HARMFUL, 0x888888));
 
     // "很重的枪" -- granted by Ceobe's Spear's right-click skill (60s). Behaviour TBD.
     public static final RegistryObject<MobEffect> CEOBE_SPEAR_POWER = MOB_EFFECTS.register("ceobe_spear_power",
             () -> new com.YqIl1.yqils_arknights.effect.custom.CeobeSpearPowerEffect(MobEffectCategory.BENEFICIAL, 0xE0893A));
 
-    // Applied by Lappland's Blade (The Young Fang). Behaviour lives in ModEventHandlers.
-    public static final RegistryObject<MobEffect> SILENCE = MOB_EFFECTS.register("silence",
-            () -> new com.YqIl1.yqils_arknights.effect.custom.SilenceEffect(MobEffectCategory.HARMFUL, 0xA0A5AD));
+    // Stun and Silence are Babel's effects (babel:stun / babel:silenced), see util/BabelEffects.
 }

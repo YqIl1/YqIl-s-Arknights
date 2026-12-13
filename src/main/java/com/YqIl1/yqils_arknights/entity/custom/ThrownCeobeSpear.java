@@ -87,7 +87,7 @@ public class ThrownCeobeSpear extends AbstractArrow {
                 return;
             }
             if (target instanceof LivingEntity living) {
-                living.addEffect(new MobEffectInstance(ModEffects.SILENCE.get(), CeobeSpearItem.SILENCE_DURATION_TICKS, 0));
+                living.addEffect(new MobEffectInstance(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get(), CeobeSpearItem.SILENCE_DURATION_TICKS, 0));
                 if (owner instanceof LivingEntity livingOwner) {
                     EnchantmentHelper.doPostHurtEffects(living, livingOwner);
                     EnchantmentHelper.doPostDamageEffects(livingOwner, living);

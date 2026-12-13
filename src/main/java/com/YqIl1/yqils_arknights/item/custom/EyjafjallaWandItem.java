@@ -55,7 +55,7 @@ public class EyjafjallaWandItem extends Item implements CrosshairCounterItem, Ac
     }
     @Override
     public void appendHoverText(ItemStack p_41421_, @Nullable Level p_41422_, List<Component> components, TooltipFlag p_41424_) {
-        components.add(Component.translatable("item.yqils_arknights.eyjafjalla_wand.decription"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.eyjafjalla_wand.decription", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(p_41421_, p_41422_, components, p_41424_);
     }
 
@@ -65,9 +65,6 @@ public class EyjafjallaWandItem extends Item implements CrosshairCounterItem, Ac
         boolean hasPower = player.hasEffect(ModEffects.EYJAFJALLA_WAND_POWER.get());
 
         if (!level.isClientSide) {
-            if (player.isShiftKeyDown()) {
-                activateSkill(itemstack, level, player);
-            }
             float rangedDamage = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             java.util.List<net.minecraft.world.entity.LivingEntity> enemies = new java.util.ArrayList<>();
             if (hasPower) {
@@ -119,7 +116,7 @@ public class EyjafjallaWandItem extends Item implements CrosshairCounterItem, Ac
     }
 
     public static int getVolcanoElapsedSeconds(ItemStack stack, Level level) {
-        return TimedActivation.getElapsedSeconds(stack, level, VOLCANO_LAST_USED_KEY, VOLCANO_DURATION_TICKS, VOLCANO_COOLDOWN_SECONDS);
+        return (int) Math.floor(com.YqIl1.yqils_arknights.util.SkillPoints.get(stack, level, VOLCANO_COOLDOWN_SECONDS) + 1.0E-4F);
     }
 
     @Override

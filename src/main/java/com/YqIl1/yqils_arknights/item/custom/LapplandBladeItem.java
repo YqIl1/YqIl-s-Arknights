@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem {
+public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem, SkillPointItem {
     private static final String HIT_COUNTER_KEY = "yqils_arknights:hit_counter";
     public static final int POWER_THRESHOLD = 17;
     public static final int POWER_EFFECT_DURATION_TICKS = 400;
@@ -33,7 +33,7 @@ public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!target.level().isClientSide) {
             target.addEffect(new MobEffectInstance(ModEffects.FRAGILE.get(), 160, 0));
-            target.addEffect(new MobEffectInstance(ModEffects.SILENCE.get(), SILENCE_DURATION_TICKS, 0));
+            target.addEffect(new MobEffectInstance(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get(), SILENCE_DURATION_TICKS, 0));
 
             SoundEvent meleeSound = attacker.hasEffect(ModEffects.LAPPLAND_BLADE_POWER.get())
                     ? ModSound.LAPPLAND_BLADE_POWER_MELEE.get()
@@ -48,7 +48,7 @@ public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponent, TooltipFlag pIsAdvanced) {
-        pTooltipComponent.add(Component.translatable("item.yqils_arknights.lappland_blade.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(pTooltipComponent, "item.yqils_arknights.lappland_blade.description");
         super.appendHoverText(pStack, pLevel, pTooltipComponent, pIsAdvanced);
     }
 
@@ -94,7 +94,17 @@ public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem
     // Called whenever this specific blade lands a hit (melee or thrown) -- tracks a per-stack combo
     // counter that, on reaching POWER_THRESHOLD, grants a burst of extra attack damage and resets.
     public static void registerHit(ItemStack stack, LivingEntity attacker) {
-        if (!(stack.getItem() instanceof LapplandBladeItem)) {
+        addHits(stack, attacker, 1);
+    }
+
+    // External SP (e.g. Quick Combat Ration): each point counts as one hit toward Wolf Spirit.
+    @Override
+    public void gainSkillPoints(ItemStack stack, Level level, Player player, float amount) {
+        addHits(stack, player, Math.round(amount));
+    }
+
+    private static void addHits(ItemStack stack, LivingEntity attacker, int hits) {
+        if (!(stack.getItem() instanceof LapplandBladeItem) || hits <= 0) {
             return;
         }
         if (attacker.hasEffect(ModEffects.LAPPLAND_BLADE_POWER.get())) {
@@ -102,7 +112,7 @@ public class LapplandBladeItem extends SwordItem implements CrosshairCounterItem
         }
 
         CompoundTag tag = stack.getOrCreateTag();
-        int count = tag.getInt(HIT_COUNTER_KEY) + 1;
+        int count = tag.getInt(HIT_COUNTER_KEY) + hits;
 
         if (count >= POWER_THRESHOLD) {
             count = 0;

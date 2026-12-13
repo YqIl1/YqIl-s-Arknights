@@ -1,4 +1,7 @@
 {
+  "attribute.name.yqils_arknights.skill_recovery": "技力回复速度",
+  "key.categories.yqils_arknights": "YqIl's Arknights",
+  "key.yqils_arknights.activate_skill": "释放技能",
 
   "item.yqils_arknights.lappland_blade_projectile": "拉普兰德武器投掷物",
   "entity.yqils_arknights.lappland_blade_projectile": "拉普兰德武器投掷物",
@@ -37,7 +40,7 @@
 
 
   "item.yqils_arknights.lappland_blade": "幼狼的牙齿",
-  "item.yqils_arknights.lappland_blade.description": "击中附带脆弱I和沉默8秒，\n右键可进行80%伤害的远程攻击\n17次攻击后触发狼魂",
+  "item.yqils_arknights.lappland_blade.description": "击中附带脆弱I和沉默8秒，\n右键可进行80%伤害的远程攻击\n17次攻击后触发“狼魂”",
 
 
   "item.yqils_arknights.ambiguous_morality_music_disc": "Ambiguous Morality",
@@ -50,7 +53,7 @@
 
 
   "item.yqils_arknights.mlynar_newspaper": "玛恩纳的报纸",
-  "item.yqils_arknights.mlynar_newspaper.description": "使用获得30秒的未照耀的荣光",
+  "item.yqils_arknights.mlynar_newspaper.description": "按%s开启“未照耀的荣光”，持续30秒",
 
   "effect.yqils_arknights.mlynar_power": "未照耀的荣光",
   "effect.yqils_arknights.mlynar_power.description": "攻击范围扩大2格, 攻击力提升至400%(每击倒一名敌人时倍率-10%, 最多减少200%), 周围存在3名及以上敌人时攻击力提升至405%且受到的伤害减少25%",
@@ -59,46 +62,45 @@
   "effect.yqils_arknights.lappland_blade_power.description": "攻击力+120%，远程攻击额外发射一个投掷物，远程攻击不再降低攻击力",
 
   "item.yqils_arknights.eyjafjalla_wand": "艾雅法拉的源石施术单元",
-  "item.yqils_arknights.eyjafjalla_wand.decription": "使用时进行远程攻击\nShift右键开启火山，持续15秒",
+  "item.yqils_arknights.eyjafjalla_wand.decription": "使用时进行远程攻击\n按%s开启“火山”，持续15秒",
 
   "effect.yqils_arknights.eyjafjalla_wand_power": "火山",
   "effect.yqils_arknights.eyjafjalla_wand_power.description": "攻击力+130%；攻击范围扩大；攻击间隔大幅缩短；攻击变为随机向16格范围内最多6名敌人发射熔岩，每发造成50%攻击力的法术伤害",
 
   "item.yqils_arknights.ifrit_flamethrower": "伊芙利特的喷火器",
-  "item.yqils_arknights.ifrit_flamethrower.description": "使用时持续对前方敌人造成魔法伤害, 每秒失去3点耐久, 不使用时每秒恢复1点耐久，高于一半耐久时恢复翻倍 \n每七秒, 获得一层炎爆充能（可充能3次）: 下次攻击造成相当于攻击力250%的法术伤害，命中目标获得3秒灼伤",
+  "item.yqils_arknights.ifrit_flamethrower.description": "使用时持续对前方敌人造成魔法伤害，造成的魔法伤害附带相当于伤害8%%的灼燃损伤, 每秒失去3点耐久, 不使用时每秒恢复1点耐久，高于一半耐久时恢复翻倍 \n每七秒, 获得一层炎爆充能（可充能3次）: 下次攻击造成相当于攻击力250%%的法术伤害，命中目标获得3秒灼伤",
 
   "effect.yqils_arknights.immolation": "灼伤",
   "effect.yqils_arknights.immolation.description": "防御-3，每秒受到等同于攻击者33%攻击力的法术伤害",
 
   "item.yqils_arknights.ncdeer_fan": "九色鹿的三兔图团扇",
-  "item.yqils_arknights.ncdeer_fan.description": "使用获得20秒的仙山去远",
+  "item.yqils_arknights.ncdeer_fan.description": "按%s开启“仙山去远”，持续20秒",
 
   "effect.yqils_arknights.nc_deer_fan_power": "仙山去远",
   "effect.yqils_arknights.nc_deer_fan_power.description": "攻击速度乘1.5并获取26%伤害减免",
 
   "item.yqils_arknights.nearl_shield": "玛嘉烈·临光的骑士盾",
-  "item.yqils_arknights.nearl_shield.description": "Shift右键获得40秒的急救模式",
+  "item.yqils_arknights.nearl_shield.description": "按%s开启“急救模式”，持续40秒",
 
   "effect.yqils_arknights.nearl_shield_power": "急救模式",
   "effect.yqils_arknights.nearl_shield_power.description": "每2.5秒回复33%攻击力的血量",
 
   "item.yqils_arknights.prts": "PRTS",
-  "item.yqils_arknights.prts.description": "按住右键打开指挥轮盘：攻击、待命、跟随、集结，或激活所有已携带的技能",
+  "item.yqils_arknights.prts.description": "按住右键打开指挥轮盘：攻击、待命、跟随、前往、集结，或激活所有已携带的技能",
 
   "item.yqils_arknights.texas_blade": "德克萨斯的剑",
-  "item.yqils_arknights.texas_blade.description": "使用触发剑雨：对周围所有敌人造成两次相当于攻击力170%的魔法伤害，并令击中目标晕眩3秒",
+  "item.yqils_arknights.texas_blade.description": "按%s开启“剑雨”：对周围所有敌人造成两次相当于攻击力170%%的魔法伤害，并令击中目标晕眩3秒",
 
-  "effect.yqils_arknights.stun": "眩晕",
-  "effect.yqils_arknights.stun.description": "持续时间内眩晕",
 
   "item.yqils_arknights.typhon_greatbow": "提丰的巨弓",
-  "item.yqils_arknights.typhon_greatbow.description": "Shift左键触发“永恒狩猎”：立刻标记10格内血量最高的一名目标，攻击间隔增加，攻击变为对标记目标发射一轮箭雨；箭雨会随机攻击标记目标周围的敌人，共造成5次相当于攻击力175%+箭矢伤害的物理伤害并使目标晕眩0.4秒\n装有10发弹药，打完后结束\n技能期间再次Shift左键可提前结束技能",
+  "item.yqils_arknights.typhon_greatbow.description": "按%1$s开启“永恒狩猎”：立刻标记10格内血量最高的一名目标，攻击间隔增加，攻击变为对标记目标发射一轮箭雨；箭雨会随机攻击标记目标周围的敌人，共造成5次相当于攻击力175%%+箭矢伤害的物理伤害并使目标晕眩0.4秒\n装有10发弹药，打完后结束\n技能期间再次按%1$s可提前结束技能",
   "entity.yqils_arknights.typhon_lock_circle": "提丰锁定标记",
 
-  "effect.yqils_arknights.silence": "沉默",
-  "effect.yqils_arknights.silence.description": "失去特殊能力和增益效果",
   "item.yqils_arknights.ceobe_spear": "很重的枪",
-  "item.yqils_arknights.ceobe_spear.description": "右键获得“很重的枪”，持续60秒，冷却80秒",
+  "item.yqils_arknights.quick_combat_ration": "迅捷作战粮",
+  "item.yqils_arknights.quick_combat_ration.description": "食用后为当前武器回复3点技力，身上每多携带一件有技能的物品额外回复3点",
+  "item.yqils_arknights.quick_combat_ration.lore": "一份属于迅捷之人的作战粮。\n“它的作用是提供能量，不是满足口腹之欲。”",
+  "item.yqils_arknights.ceobe_spear.description": "按%s开启“很重的枪”，持续60秒，冷却80秒",
   "effect.yqils_arknights.ceobe_spear_power": "“很重的枪”",
   "effect.yqils_arknights.ceobe_spear_power.description": "攻击力+210%，攻击使目标沉默5秒，长枪可以投掷",
   "entity.yqils_arknights.thrown_ceobe_spear": "很重的枪",
@@ -106,15 +108,17 @@
   "gui.yqils_arknights.prts.attack": "攻击",
   "gui.yqils_arknights.prts.stay": "待命",
   "gui.yqils_arknights.prts.follow": "跟随",
-  "gui.yqils_arknights.prts.move": "集结",
+  "gui.yqils_arknights.prts.move": "前往",
   "gui.yqils_arknights.prts.skills": "技能",
   "gui.yqils_arknights.prts.target": "目标：%s",
   "gui.yqils_arknights.prts.no_target": "未指向目标",
   "message.yqils_arknights.prts.attack": "已命令 %s 名干员发起攻击",
   "message.yqils_arknights.prts.stay": "已命令 %s 名干员待命",
   "message.yqils_arknights.prts.follow": "%s 名干员恢复跟随",
-  "message.yqils_arknights.prts.move": "已命令 %s 名干员前往集结点",
+  "message.yqils_arknights.prts.move": "已命令 %s 名干员前往目标地点",
   "message.yqils_arknights.prts.no_units": "没有可指挥的干员",
   "death.attack.yqils_arknights.weapon_magic": "%1$s 被 %2$s 用 %3$s 击杀",
-  "death.attack.yqils_arknights.sword_rain": "%1$s 被 %2$s 用 %3$s 召唤的剑雨贯穿"
+  "death.attack.yqils_arknights.sword_rain": "%1$s 被 %2$s 用 %3$s 召唤的“剑雨”贯穿",
+  "gui.yqils_arknights.prts.summon": "集结",
+  "message.yqils_arknights.prts.summon": "已集结 %s 名干员"
 }

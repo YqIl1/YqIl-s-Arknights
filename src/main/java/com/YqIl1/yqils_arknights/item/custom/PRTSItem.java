@@ -37,6 +37,8 @@ import java.util.List;
 public class PRTSItem extends Item {
     private static final double MAX_COMMAND_RANGE = 80.0D; // sanity check on the client-picked target/pos
     private static final int TARGET_MARK_TICKS = 60;      // ordered attack target glows for 3 s
+    private static final double SUMMON_RADIUS = 16.0D;     // "summon" pulls in every unit farther than this
+    private static final int SUMMON_ATTEMPTS = 16;
 
     public PRTSItem(Properties properties) {
         super(properties.rarity(Rarity.EPIC).stacksTo(1));
@@ -44,7 +46,7 @@ public class PRTSItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("item.yqils_arknights.prts.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.prts.description");
         super.appendHoverText(stack, level, components, flag);
     }
 
@@ -107,6 +109,14 @@ public class PRTSItem extends Item {
                         PrtsOrders.setPosOrder(mob, PrtsOrders.STAY, mob.position());
                     }
                 }
+                case SUMMON -> {
+                    standUp(tamable);
+                    PrtsOrders.clear(mob);
+                    mob.setTarget(null);
+                    if (mob.distanceToSqr(player) > SUMMON_RADIUS * SUMMON_RADIUS) {
+                        summonNear(mob, player);
+                    }
+                }
                 case FOLLOW -> {
                     standUp(tamable);
                     PrtsOrders.clear(mob);
@@ -127,6 +137,28 @@ public class PRTSItem extends Item {
         player.displayClientMessage(units.isEmpty()
                 ? Component.translatable("message.yqils_arknights.prts.no_units")
                 : Component.translatable("message.yqils_arknights.prts." + command.id, units.size()), true);
+    }
+
+    // Teleports `mob` to a free, standable spot 2-6 blocks around the player (vanilla randomTeleport finds the
+    // ground below the given point and refuses spots inside blocks); falls back to the player's own position.
+    private static void summonNear(Mob mob, ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        Vec3 from = mob.position();
+        boolean done = false;
+        for (int attempt = 0; attempt < SUMMON_ATTEMPTS && !done; attempt++) {
+            double angle = mob.getRandom().nextDouble() * Math.PI * 2;
+            double dist = 2.0D + mob.getRandom().nextDouble() * 4.0D;
+            done = mob.randomTeleport(player.getX() + Math.cos(angle) * dist, player.getY() + 1.0D,
+                    player.getZ() + Math.sin(angle) * dist, false);
+        }
+        if (!done) {
+            mob.teleportTo(player.getX(), player.getY(), player.getZ());
+        }
+        mob.getNavigation().stop();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, from.x, from.y + 0.5D, from.z, 24, 0.3D, 0.5D, 0.3D, 0.2D);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, mob.getX(), mob.getY() + 0.5D, mob.getZ(), 24, 0.3D, 0.5D, 0.3D, 0.2D);
+        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
+                net.minecraft.sounds.SoundSource.NEUTRAL, 0.6F, 1.2F);
     }
 
     private static void standUp(@Nullable TamableAnimal tamable) {

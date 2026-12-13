@@ -45,31 +45,19 @@ public class TexasBladeItem extends SwordItem implements CrosshairCounterItem, A
 
     @Override
     public void appendHoverText(ItemStack p_41421_, @Nullable Level p_41422_, List<Component> components, TooltipFlag p_41424_) {
-        components.add(Component.translatable("item.yqils_arknights.texas_blade.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.texas_blade.description", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(p_41421_, p_41422_, components, p_41424_);
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (level.isClientSide) {
-            return InteractionResultHolder.pass(itemStack);
-        }
-        if (!activateSkill(itemStack, level, player)) {
-            return InteractionResultHolder.fail(itemStack);
-        }
-        return InteractionResultHolder.success(itemStack);
     }
 
     // Overrides ActivatableSkillItem's default (which would just self-buff the wielder) -- Sword Rain
     // hits nearby mobs instead, so it needs its own targeting logic rather than the shared one.
     @Override
     public boolean activateSkill(ItemStack stack, Level level, Player player) {
-        if (level.isClientSide || !TimedActivation.isReady(stack, level, SWORDRAIN_LAST_USED_KEY, SWORDRAIN_DURATION_TICKS, SWORDRAIN_COOLDOWN_TICKS)) {
+        if (level.isClientSide || !isSkillReady(stack, level, player)) {
             return false;
         }
 
-        TimedActivation.markActivated(stack, level, SWORDRAIN_LAST_USED_KEY);
+        spendSkillPoints(stack, level, player);
         // This override replaces the interface default, which is where the skill sound normally plays.
         RegistryObject<SoundEvent> sound = getSkillSound();
         if (sound != null) {
@@ -114,7 +102,7 @@ public class TexasBladeItem extends SwordItem implements CrosshairCounterItem, A
             // Magic damage (ignores armor) with a "pierced by Sword Rain" death message -- see WeaponMagicDamageSource.
             target.hurt(com.YqIl1.yqils_arknights.damage.WeaponMagicDamageSource.magic(player, weapon)
                     .withMessage(com.YqIl1.yqils_arknights.damage.WeaponMagicDamageSource.SWORD_RAIN), damage);
-            target.addEffect(new MobEffectInstance(ModEffects.STUN.get(), STUN_DURATION_TICKS, 0));
+            target.addEffect(new MobEffectInstance(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get(), STUN_DURATION_TICKS, 0));
             spawnFallingBlade(level, player, target);
         }
     }
@@ -134,7 +122,7 @@ public class TexasBladeItem extends SwordItem implements CrosshairCounterItem, A
 
     @Override
     public RegistryObject<MobEffect> getSkillEffect() {
-        return ModEffects.STUN;
+        return com.YqIl1.yqils_arknights.util.BabelEffects.STUN;
     }
 
     @Override
@@ -168,7 +156,7 @@ public class TexasBladeItem extends SwordItem implements CrosshairCounterItem, A
     }
 
     public static int getSwordrainElapsedSeconds(ItemStack stack, Level level) {
-        return TimedActivation.getElapsedSeconds(stack, level, SWORDRAIN_LAST_USED_KEY, SWORDRAIN_DURATION_TICKS, SWORDRAIN_COOLDOWN_SECONDS);
+        return (int) Math.floor(com.YqIl1.yqils_arknights.util.SkillPoints.get(stack, level, SWORDRAIN_COOLDOWN_SECONDS) + 1.0E-4F);
     }
 
     @Override

@@ -33,6 +33,7 @@ public class ModCreativeModeTabs {
                 output.accept(ModItems.TEXAS_BLADE.get());
                 output.accept(ModItems.TYPHON_GREATBOW.get());
                 output.accept(ModItems.CEOBE_SPEAR.get());
+                output.accept(ModItems.QUICK_COMBAT_RATION.get());
 
             }).build());
 }

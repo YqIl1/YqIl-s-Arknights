@@ -68,7 +68,7 @@ public class NearlShieldItem extends ShieldItem implements CrosshairCounterItem,
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> components, TooltipFlag pIsAdvanced) {
-        components.add(Component.translatable("item.yqils_arknights.nearl_shield.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.nearl_shield.description", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(pStack, pLevel, components, pIsAdvanced);
     }
 
@@ -81,23 +81,8 @@ public class NearlShieldItem extends ShieldItem implements CrosshairCounterItem,
         return super.hurtEnemy(stack, target, attacker);
     }
 
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack stack = player.getItemInHand(interactionHand);
-        if (!player.isShiftKeyDown()) {
-            return super.use(level, player, interactionHand);
-        }
-
-        if (!level.isClientSide) {
-            activateSkill(stack, level, player);
-        }
-
-        player.startUsingItem(interactionHand);
-        return InteractionResultHolder.consume(stack);
-    }
-
     public static int getFirstAidElapsedSeconds(ItemStack stack, Level level) {
-        return TimedActivation.getElapsedSeconds(stack, level, FIRST_AID_LAST_USED_KEY, FIRST_AID_DURATION_TICKS, FIRST_AID_COOLDOWN_SECONDS);
+        return (int) Math.floor(com.YqIl1.yqils_arknights.util.SkillPoints.get(stack, level, FIRST_AID_COOLDOWN_SECONDS) + 1.0E-4F);
     }
 
     @Override

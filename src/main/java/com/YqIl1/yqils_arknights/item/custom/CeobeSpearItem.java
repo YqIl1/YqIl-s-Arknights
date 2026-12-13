@@ -95,7 +95,7 @@ public class CeobeSpearItem extends Item implements CrosshairCounterItem, Activa
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (attacker.hasEffect(ModEffects.CEOBE_SPEAR_POWER.get())) {
-            target.addEffect(new MobEffectInstance(ModEffects.SILENCE.get(), SILENCE_DURATION_TICKS, 0));
+            target.addEffect(new MobEffectInstance(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get(), SILENCE_DURATION_TICKS, 0));
             target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                     ModSound.CEOBE_SPEAR_POWER_HIT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
@@ -135,12 +135,12 @@ public class CeobeSpearItem extends Item implements CrosshairCounterItem, Activa
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("item.yqils_arknights.ceobe_spear.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.ceobe_spear.description", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(stack, level, components, flag);
     }
 
-    // --- skill: right click ---
-    // While the skill is active, right click charges a throw instead (the client knows its own effects,
+    // --- skill: skill key (R, ActivatableSkillItem#onSkillKey) ---
+    // While the skill is active, right click charges a throw (the client knows its own effects,
     // so both sides agree on which branch to take).
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -152,12 +152,7 @@ public class CeobeSpearItem extends Item implements CrosshairCounterItem, Activa
             player.startUsingItem(hand); // charge sound plays from tickThrowCharge when the charge starts
             return InteractionResultHolder.consume(stack);
         }
-        if (level.isClientSide) {
-            return InteractionResultHolder.pass(stack);
-        }
-        return activateSkill(stack, level, player)
-                ? InteractionResultHolder.success(stack)
-                : InteractionResultHolder.fail(stack);
+        return InteractionResultHolder.pass(stack); // skill is on the skill key (R) now
     }
 
     @Override
@@ -246,7 +241,7 @@ public class CeobeSpearItem extends Item implements CrosshairCounterItem, Activa
 
     @Override
     public String getCrosshairCounterText(ItemStack stack, Level level) {
-        return TimedActivation.getElapsedSeconds(stack, level, SKILL_LAST_USED_KEY, SKILL_DURATION_TICKS, SKILL_COOLDOWN_SECONDS)
+        return (int) Math.floor(com.YqIl1.yqils_arknights.util.SkillPoints.get(stack, level, SKILL_COOLDOWN_SECONDS) + 1.0E-4F)
                 + "/" + SKILL_COOLDOWN_SECONDS;
     }
 

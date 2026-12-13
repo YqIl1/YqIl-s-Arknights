@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 
 // Stun on players (client side): while the local player is stunned, gameplay input does nothing --
 // no moving/jumping/sneaking/sprinting, no attack/use/pick-block, no hotbar switching (scroll or number
-// keys), no dropping (Q) or offhand swap (F). The camera, chat, inventory, Esc and F-keys still work.
+// keys), no dropping (Q), offhand swap (F) or skill key (R). The camera, chat, inventory, Esc and F-keys still work.
 // The server also refuses attacks/interactions/block changes (ModEventHandlers), in case a client skips this.
 @Mod.EventBusSubscriber(modid = Yqils_arknights.MODID, value = Dist.CLIENT)
 public final class   StunInput {
@@ -25,12 +25,12 @@ public final class   StunInput {
 
     private static boolean localPlayerStunned() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.hasEffect(ModEffects.STUN.get());
+        return player != null && player.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get());
     }
 
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
-        if (!event.getEntity().hasEffect(ModEffects.STUN.get())) return;
+        if (!event.getEntity().hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get())) return;
         Input input = event.getInput();
         input.forwardImpulse = 0.0F;
         input.leftImpulse = 0.0F;
@@ -68,6 +68,7 @@ public final class   StunInput {
         Minecraft mc = Minecraft.getInstance();
         drain(mc.options.keyDrop);
         drain(mc.options.keySwapOffhand);
+        drain(SkillKeyInput.ACTIVATE_SKILL);
         for (KeyMapping hotbar : mc.options.keyHotbarSlots) {
             drain(hotbar);
         }

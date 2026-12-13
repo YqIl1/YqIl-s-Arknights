@@ -69,3 +69,10 @@ versionRange = "[${geckolib_version},)"
 # GeckoLib's renderers/registries need to be set up before this mod's client init runs
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "babel"
+mandatory = true
+versionRange = "${babel_version_range}"
+ordering = "AFTER"
+side = "BOTH"

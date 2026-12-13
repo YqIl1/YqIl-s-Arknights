@@ -14,6 +14,8 @@ import net.minecraft.world.level.Level;
 // detection (ItemStack.matches is NBT-sensitive) and causes a visible "reequip" glitch for as long
 // as the buff lasts. Since "when did the buff end" is fully computable from the one activation
 // timestamp plus the known buff duration, no repeated writes are ever needed.
+// LEGACY: skill weapons now use util/SkillPoints (real SP value with a recovery rate). Nothing calls this any
+// more; kept only for reference / possible non-skill timers.
 public final class TimedActivation {
     private TimedActivation() {
     }

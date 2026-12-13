@@ -19,10 +19,10 @@ public final class ModNetwork {
     }
 
     public static void register() {
-        CHANNEL.messageBuilder(TyphonSkillPacket.class, nextId++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(TyphonSkillPacket::encode)
-                .decoder(TyphonSkillPacket::decode)
-                .consumerMainThread(TyphonSkillPacket::handle)
+        CHANNEL.messageBuilder(SkillKeyPacket.class, nextId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SkillKeyPacket::encode)
+                .decoder(SkillKeyPacket::decode)
+                .consumerMainThread(SkillKeyPacket::handle)
                 .add();
         CHANNEL.messageBuilder(PrtsCommandPacket.class, nextId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PrtsCommandPacket::encode)

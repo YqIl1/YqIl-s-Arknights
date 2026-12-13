@@ -33,45 +33,8 @@ public class NCDeerFanItem extends Item implements CrosshairCounterItem, Activat
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponent, TooltipFlag pIsAdvanced) {
-        pTooltipComponent.add(Component.translatable("item.yqils_arknights.ncdeer_fan.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(pTooltipComponent, "item.yqils_arknights.ncdeer_fan.description", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(pStack, pLevel, pTooltipComponent, pIsAdvanced);
-    }
-
-    // 1 second (20 ticks) hold-to-activate -- reaching the full duration triggers finishUsingItem
-    // below; letting go early does nothing (no releaseUsing override), so a premature release just
-    // cancels the attempt.
-    @Override
-    public int getUseDuration(ItemStack stack) {
-        return 20;
-    }
-
-    // Without this, getUseAnimation() defaults to UseAnim.NONE, so PlayerRenderer shows no special
-    // pose during the hold -- no visible feedback that anything's happening.
-    @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pHand) {
-        ItemStack itemstack = pPlayer.getItemInHand(pHand);
-
-        if (!isSkillReady(itemstack, pLevel, pPlayer)) {
-            return InteractionResultHolder.fail(itemstack);
-        }
-
-        pPlayer.startUsingItem(pHand);
-        return InteractionResultHolder.success(itemstack);
-    }
-
-    // Only called once the full 1-second hold completes (unlike releaseUsing, which would also
-    // fire on an early release) -- this is where the effect actually activates.
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        if (!level.isClientSide && entity instanceof Player player) {
-            activateSkill(stack, level, player);
-        }
-        return stack;
     }
 
     @Override
@@ -80,7 +43,7 @@ public class NCDeerFanItem extends Item implements CrosshairCounterItem, Activat
     }
 
     public static int getNCDeerFanElapsedSeconds(ItemStack stack, Level level) {
-        return TimedActivation.getElapsedSeconds(stack, level, NC_DEER_FAN_LAST_USED_KEY, NC_DEER_FAN_DURATION_TICKS, NC_DEER_FAN_COOLDOWN_SECONDS);
+        return (int) Math.floor(com.YqIl1.yqils_arknights.util.SkillPoints.get(stack, level, NC_DEER_FAN_COOLDOWN_SECONDS) + 1.0E-4F);
     }
 
     @Override

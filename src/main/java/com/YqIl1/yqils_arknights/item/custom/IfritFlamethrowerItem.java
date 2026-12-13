@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem {
+public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem, SkillPointItem {
     private static final double CONE_HALF_ANGLE_DEGREES = 30.0;
     // Damage interval follows attack speed like a melee swing: 20 / ATTACK_SPEED ticks. The flamethrower has
     // 2.5 attack speed (4.0 base - 1.5), so 8 ticks = 2.5 hits/sec by default.
@@ -50,6 +50,7 @@ public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem 
     private static final float BOOSTED_DAMAGE_MULTIPLIER = 2.5F;
     public static final int IMMOLATION_DURATION_TICKS = 60; // 3s
     private static final float IMMOLATION_DAMAGE_PERCENT = 0.33F; // of the attacker's ATTACK_DAMAGE at apply time
+    public static final float BURN_INJURY_PERCENT = 0.08F; // Babel burn injury, of the damage dealt (spray + Immolation)
     private static final String PENDING_BOOST_KEY = "yqils_arknights:flamethrower_pending_boost";
 
 
@@ -76,7 +77,7 @@ public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem 
 
     @Override
     public void appendHoverText(ItemStack p_41421_, @Nullable Level p_41422_, List<Component> components, TooltipFlag p_41424_) {
-        components.add(Component.translatable("item.yqils_arknights.ifrit_flamethrower.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.ifrit_flamethrower.description");
         super.appendHoverText(p_41421_, p_41422_, components, p_41424_);
     }
 
@@ -119,6 +120,17 @@ public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem 
         long elapsedTicks = level.getGameTime() - tag.getLong(LAST_REGEN_TICK_KEY);
         long elapsedSeconds = elapsedTicks / 20;
         return (int) Math.min(elapsedSeconds, CHARGE_COOLDOWN_SECONDS);
+    }
+
+    // External SP (e.g. Quick Combat Ration): each point = 1 second of charge regen (carries over to the next
+    // charge, up to MAX_CHARGES). Nothing happens when already full.
+    @Override
+    public void gainSkillPoints(ItemStack stack, Level level, Player player, float amount) {
+        if (level.isClientSide || getCharges(stack) >= MAX_CHARGES || amount <= 0) return;
+        CompoundTag tag = stack.getOrCreateTag();
+        if (!tag.contains(CHARGES_KEY)) tag.putInt(CHARGES_KEY, MAX_CHARGES);
+        tag.putLong(LAST_REGEN_TICK_KEY, tag.getLong(LAST_REGEN_TICK_KEY) - Math.round(amount * 20));
+        tickChargeRegen(stack, level);
     }
 
     private static void tickChargeRegen(ItemStack stack, Level level) {
@@ -268,6 +280,8 @@ public class IfritFlamethrowerItem extends Item implements CrosshairCounterItem 
                 target.invulnerableTime = 0;
                 if (target.hurt(entity.damageSources().indirectMagic(entity, entity), damage)) {
                     target.setSecondsOnFire(IGNITE_SECONDS); // re-applied every hit, so it burns while you spray + 3 s
+                    // Babel: 灼燃损伤 (burn elemental injury) = 8% of the damage dealt (boosted hits included)
+                    com.YqIl1.yqils_arknights.util.BabelElemental.burn(target, entity, damage * BURN_INJURY_PERCENT);
                 }
                 if (boosted) {
                     target.getPersistentData().putFloat(ImmolationEffect.SOURCE_DAMAGE_KEY, immolationDamage);

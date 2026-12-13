@@ -71,6 +71,7 @@ public class Yqils_arknights {
         ModCreativeModeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so mob effects get registered
         ModEffects.MOB_EFFECTS.register(modEventBus);
+        com.YqIl1.yqils_arknights.attribute.ModAttributes.ATTRIBUTES.register(modEventBus);
         // Register the Deferred Register to the mod event bus so entities get registered
         ModEntities.ENTITY_TYPES.register(modEventBus);
 

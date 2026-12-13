@@ -43,6 +43,10 @@ public class ImmolationEffect extends MobEffect {
             }
         }
 
-        entity.hurt(entity.damageSources().indirectMagic(source, source), damage);
+        if (entity.hurt(entity.damageSources().indirectMagic(source, source), damage)) {
+            // Ifrit's flamethrower: its damage, Immolation included, also deals Babel 灼燃损伤 = 8% of the damage
+            com.YqIl1.yqils_arknights.util.BabelElemental.burn(entity, source instanceof LivingEntity living ? living : null,
+                    damage * com.YqIl1.yqils_arknights.item.custom.IfritFlamethrowerItem.BURN_INJURY_PERCENT);
+        }
     }
 }

@@ -16,7 +16,7 @@ public class GearBaseItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> componentList, TooltipFlag tooltipFlag) {
-        componentList.add(Component.translatable("item.yqils_arknights.gear_base.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(componentList, "item.yqils_arknights.gear_base.description");
         super.appendHoverText(itemStack, level, componentList, tooltipFlag);
     }
 }

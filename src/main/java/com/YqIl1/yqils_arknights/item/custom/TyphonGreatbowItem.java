@@ -105,7 +105,7 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
     private static final double HEAD_CLEARANCE = 2.0; // arrows appear this far above the victim's head
     private static final int CIRCLE_CHECK_INTERVAL = 20; // ticks between "is my lock circle still there?" checks
     private static final double DROP_JITTER = 0.25; // small horizontal spread so stacked arrows don't overlap visually
-    private static final int LOCK_GLOW_TICKS = 200; // 10s outline on the locked target
+    public static final int LOCK_GLOW_TICKS = 200; // 10s outline on the locked target
     private static final double ATTACK_DAMAGE_BONUS = 7.0D;
 
     // --- skill particles ---
@@ -302,11 +302,11 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable("item.yqils_arknights.typhon_greatbow.description"));
+        com.YqIl1.yqils_arknights.util.TooltipLines.add(components, "item.yqils_arknights.typhon_greatbow.description", ActivatableSkillItem.skillKeyText());
         super.appendHoverText(stack, level, components, flag);
     }
 
-    // Shift + left click = lock on (or cancel an active lock); plain right click = draw the bow like vanilla.
+    // Skill key (R) = lock on (or cancel an active lock), see onSkillKey; right click = draw the bow like vanilla.
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -332,8 +332,14 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
         return result;
     }
 
-    // Shift + left click (sent from the client via TyphonSkillPacket): cancels an active lock, otherwise tries to
-    // start the skill. Only this manual toggle cancels -- PRTS goes through activateSkill, which refuses while locked.
+    // Skill key (R, via SkillKeyPacket): toggles instead of only activating.
+    @Override
+    public void onSkillKey(ItemStack stack, ServerLevel level, Player player) {
+        toggleSkill(stack, level, player);
+    }
+
+    // Cancels an active lock, otherwise tries to start the skill. Only this manual toggle cancels --
+    // PRTS goes through activateSkill, which refuses while locked.
     public void toggleSkill(ItemStack stack, ServerLevel level, Player player) {
         if (hasLock(stack)) {
             cancelSkill(stack, level);
@@ -346,8 +352,7 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
     @Override
     public boolean activateSkill(ItemStack stack, Level level, Player player) {
         // Can't re-lock while shots are still loaded (this also blocks PRTS mid-skill).
-        if (level.isClientSide || hasLock(stack)
-                || !TimedActivation.isReady(stack, level, SKILL_LAST_USED_KEY, SKILL_DURATION_TICKS, SKILL_COOLDOWN_TICKS)) {
+        if (level.isClientSide || hasLock(stack) || !isSkillReady(stack, level, player)) {
             return false;
         }
 
@@ -366,7 +371,9 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
         tag.putUUID(LOCK_TARGET_KEY, target.getUUID());
         tag.putInt(LOCK_SHOTS_KEY, LOCKED_SHOTS);
         saveLockPos(tag, target.position());
-        // No markActivated here -- the cooldown only starts once all locked shots are used.
+        // SP -> 0 now; recovery stays paused while the lock is active (isSkillRecoveryPaused) and resumes once
+        // all locked shots are used or the skill is cancelled.
+        spendSkillPoints(stack, level, player);
 
         // Outline only: no swirling effect particles, no HUD icon (ambient=false, visible=false, showIcon=false).
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, LOCK_GLOW_TICKS, 0, false, false, false));
@@ -558,8 +565,7 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
                 && level.getEntity(tag.getUUID(LOCK_TARGET_KEY)) instanceof LivingEntity target) {
             target.removeEffect(MobEffects.GLOWING);
         }
-        clearLock(tag, level);
-        TimedActivation.markActivated(stack, level, SKILL_LAST_USED_KEY);
+        clearLock(tag, level); // SP recovery resumes (from 0) on the next player tick
     }
 
     private static void saveLockPos(CompoundTag tag, Vec3 pos) {
@@ -572,9 +578,7 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
         CompoundTag tag = stack.getOrCreateTag();
         int left = tag.getInt(LOCK_SHOTS_KEY) - 1;
         if (left <= 0) {
-            clearLock(tag, level);
-            // Last locked shot fired -> recovery starts now.
-            TimedActivation.markActivated(stack, level, SKILL_LAST_USED_KEY);
+            clearLock(tag, level); // last locked shot fired -> SP recovery resumes (from 0)
         } else {
             tag.putInt(LOCK_SHOTS_KEY, left);
         }
@@ -606,8 +610,7 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
         if (hasLock(stack)) {
             return "0/" + SKILL_COOLDOWN_SECONDS; // paused until the locked shots run out
         }
-        return TimedActivation.getElapsedSeconds(stack, level, SKILL_LAST_USED_KEY, SKILL_DURATION_TICKS, SKILL_COOLDOWN_SECONDS)
-                + "/" + SKILL_COOLDOWN_SECONDS;
+        return skillElapsedSeconds(stack, level, null) + "/" + SKILL_COOLDOWN_SECONDS;
     }
 
     @Override
@@ -615,6 +618,12 @@ public class TyphonGreatbowItem extends BowItem implements CrosshairCounterItem,
         CompoundTag tag = stack.getTag();
         int left = tag != null ? tag.getInt(LOCK_SHOTS_KEY) : 0;
         return left > 0 ? String.valueOf(left) : null;
+    }
+
+    // SP doesn't recover while a lock is active (it starts from 0 once the locked shots are done).
+    @Override
+    public boolean isSkillRecoveryPaused(ItemStack stack, @Nullable LivingEntity holder) {
+        return hasLock(stack);
     }
 
     // --- ActivatableSkillItem getters (so PRTS can trigger it) ---

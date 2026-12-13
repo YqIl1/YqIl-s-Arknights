@@ -76,6 +76,10 @@ minecraft {
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             property 'forge.logging.console.level', 'debug'
 
+            // Babel has mixins: remap its refmap to dev (official) names when running from the IDE
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -131,6 +135,13 @@ repositories {
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
     }
+    // Babel (babel-lib): published to the local Maven repo (~/.m2) with `./gradlew publishToMavenLocal`
+    // from a checkout of github SuSen36/babel-lib (see gradle.properties)
+    mavenLocal {
+        content {
+            includeGroup("com.susen36.babel")
+        }
+    }
     maven {
         name = 'GeckoLib'
         url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -162,6 +173,11 @@ dependencies {
     // implementation fg.deobf("blank:coolmod-${mc_version}:${coolmod_version}")
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
     implementation("com.eliotlash.mclib:mclib:20")
+
+    // Babel: Arknights combat library (stun/silence effects, defense & magic resistance, elemental damage...)
+    implementation fg.deobf("com.susen36.babel:babel-lib:${babel_version}")
+    // Babel ships MixinExtras inside its jar (jarJar), which isn't loaded from a dependency in dev runs
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:0.3.6"
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
@@ -177,7 +193,8 @@ tasks.named('processResources', ProcessResources).configure {
                              forge_version       : forge_version, forge_version_range: forge_version_range,
                              loader_version_range: loader_version_range,
                              mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-                             mod_authors         : mod_authors, mod_description: mod_description, geckolib_version: geckolib_version,]
+                             mod_authors         : mod_authors, mod_description: mod_description, geckolib_version: geckolib_version,
+                             babel_version_range : babel_version_range,]
 
     inputs.properties replaceProperties
 

@@ -59,7 +59,7 @@ public class ModEventHandlers {
         var direct = event.getSource().getDirectEntity();
         if (direct != null && direct.getPersistentData().getBoolean(TyphonGreatbowItem.SKILL_ARROW_TAG)) {
             event.setAmount(event.getAmount() + direct.getPersistentData().getFloat(TyphonGreatbowItem.SKILL_ARROW_BONUS_KEY));
-            entity.addEffect(new MobEffectInstance(ModEffects.STUN.get(), TyphonGreatbowItem.STUN_TICKS, 0));
+            entity.addEffect(new MobEffectInstance(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get(), TyphonGreatbowItem.STUN_TICKS, 0));
 
             // Skill hit sound -- at most once per target per tick, since 5 arrows often land together.
             var data = entity.getPersistentData();
@@ -167,10 +167,21 @@ public class ModEventHandlers {
         }
     }
 
-    // ===================== Silence (see SilenceEffect for the full rule list) =====================
+    // ===================== Silence (babel:silenced) =====================
+    // The silenced creature loses its special abilities and can only use plain melee (Babel's own effect only adds
+    // particles, no dodging, no creeper fuse, no enderman teleport). Everything below is ours:
+    //  - all beneficial effects are stripped every tick, and new ones are denied
+    //  - any damage it deals that isn't its own plain melee hit is cancelled (projectiles, guardian laser,
+    //    warden sonic boom, evoker fangs, explosions...)
+    //  - harmful effects its melee would add (wither skeleton, cave spider, husk...) are denied
+    //  - it can't spawn projectiles, evoker fangs, vexes or effect clouds
+    //  - endermen / shulkers can't teleport; creepers lose their target, so they can't fuse
+    //  - slimes / magma cubes don't split into smaller ones when they die
+    // Stripping effects happens in a tick event, not in the effect's tick: LivingEntity.tickEffects is iterating
+    // the effect map at that point, so removing entries there would throw ConcurrentModificationException.
 
     private static boolean isSilenced(@Nullable Entity entity) {
-        return entity instanceof LivingEntity living && living.hasEffect(ModEffects.SILENCE.get());
+        return entity instanceof LivingEntity living && living.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get());
     }
 
     // Bosses (forge:bosses tag -- Wither, Ender Dragon, and any mod boss that adds itself) keep their ranged
@@ -191,7 +202,7 @@ public class ModEventHandlers {
     @SubscribeEvent
     public static void onSilencedTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || !entity.hasEffect(ModEffects.SILENCE.get())) {
+        if (entity.level().isClientSide || !entity.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get())) {
             return;
         }
         List<MobEffect> beneficial = entity.getActiveEffects().stream()
@@ -209,9 +220,9 @@ public class ModEventHandlers {
     public static void onSilenceEffectApplicable(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
         MobEffect effect = event.getEffectInstance().getEffect();
-        if (effect.isBeneficial() && entity.hasEffect(ModEffects.SILENCE.get())) {
+        if (effect.isBeneficial() && entity.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get())) {
             event.setResult(Event.Result.DENY);
-        } else if (effect.getCategory() == MobEffectCategory.HARMFUL && effect != ModEffects.SILENCE.get()
+        } else if (effect.getCategory() == MobEffectCategory.HARMFUL && effect != com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get()
                 && entity.getPersistentData().getLong(SILENCED_HIT_TICK_KEY) == entity.level().getGameTime()) {
             event.setResult(Event.Result.DENY);
         }
@@ -223,7 +234,7 @@ public class ModEventHandlers {
     @SubscribeEvent
     public static void onSilencedAttack(LivingAttackEvent event) {
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof LivingEntity attacker) || !attacker.hasEffect(ModEffects.SILENCE.get())) {
+        if (!(source.getEntity() instanceof LivingEntity attacker) || !attacker.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get())) {
             return;
         }
         if (isBoss(attacker)) {
@@ -253,16 +264,16 @@ public class ModEventHandlers {
         // parent leaves the level, so the parent is still findable here: same type, dying, exactly twice the
         // child's size.
         //  - silenced parent -> no split at all
-        //  - stunned parent  -> children would copy its NoAi=true (set by StunEffect) and stay frozen forever
+        //  - stunned parent  -> children would copy its NoAi=true (set by the Stun handler above) and stay frozen forever
         //                       without ever having the effect that clears it, so give them their AI back
         if (spawned instanceof Slime child) {
             List<Slime> parents = event.getLevel().getEntitiesOfClass(Slime.class,
                     child.getBoundingBox().inflate(child.getSize() * 2.0D),
                     parent -> parent != child && parent.getType() == child.getType() && parent.isDeadOrDying()
                             && parent.getSize() / 2 == child.getSize());
-            if (parents.stream().anyMatch(parent -> parent.hasEffect(ModEffects.SILENCE.get()))) {
+            if (parents.stream().anyMatch(parent -> parent.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.SILENCE.get()))) {
                 event.setCanceled(true);
-            } else if (parents.stream().anyMatch(parent -> parent.hasEffect(ModEffects.STUN.get()))) {
+            } else if (parents.stream().anyMatch(parent -> parent.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get()))) {
                 child.setNoAi(false);
             }
             return;
@@ -277,22 +288,34 @@ public class ModEventHandlers {
         }
     }
 
-    // Compat: whenever our Silence lands, also apply Caerula Arbor's own silence (caerula_arbor:mute) with the
-    // same duration/level, so that mod's creatures and abilities respect it too. Looked up by registry name,
-    // so there's no compile dependency and nothing happens when Caerula Arbor isn't installed.
-    private static final net.minecraft.resources.ResourceLocation CAERULA_ARBOR_MUTE =
-            new net.minecraft.resources.ResourceLocation("caerula_arbor", "mute");
+    // ===================== Stun (babel:stun) on mobs =====================
+    // Babel's own Stun zeroes movement/attack speed and clears targets; on top of that we switch the mob's AI off
+    // entirely while it lasts (re-pinned every tick in case something clears it), and back on when it ends.
+    // Players have no AI: their input is blocked by client/StunInput plus the server-side refusals below.
+    @SubscribeEvent
+    public static void onStunnedMobTick(LivingEvent.LivingTickEvent event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide
+                && mob.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get())) {
+            mob.setNoAi(true);
+        }
+    }
 
     @SubscribeEvent
-    public static void onSilenceAdded(MobEffectEvent.Added event) {
-        MobEffectInstance added = event.getEffectInstance();
-        LivingEntity entity = event.getEntity();
-        if (added.getEffect() != ModEffects.SILENCE.get() || entity.level().isClientSide) {
-            return;
+    public static void onStunRemoved(MobEffectEvent.Remove event) {
+        if (event.getEffect() == com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get()) stunEnded(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onStunExpired(MobEffectEvent.Expired event) {
+        if (event.getEffectInstance() != null
+                && event.getEffectInstance().getEffect() == com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get()) {
+            stunEnded(event.getEntity());
         }
-        MobEffect mute = net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getValue(CAERULA_ARBOR_MUTE);
-        if (mute != null) {
-            entity.addEffect(new MobEffectInstance(mute, added.getDuration(), added.getAmplifier()), event.getEffectSource());
+    }
+
+    private static void stunEnded(LivingEntity entity) {
+        if (entity instanceof Mob mob && !mob.level().isClientSide) {
+            mob.setNoAi(false);
         }
     }
 
@@ -322,10 +345,10 @@ public class ModEventHandlers {
 
     // Mob conversions (villager -> witch, zombie -> drowned, piglin -> zombified piglin, skeleton -> stray,
     // zombie villager cure...) copy the original's NoAi flag via Mob.convertTo. If the original was stunned,
-    // that NoAi=true came from StunEffect, so the converted mob would stay frozen forever -- clear it.
+    // that NoAi=true came from the Stun handler, so the converted mob would stay frozen forever -- clear it.
     @SubscribeEvent
     public static void onStunnedConversion(LivingConversionEvent.Post event) {
-        if (event.getEntity().hasEffect(ModEffects.STUN.get()) && event.getOutcome() instanceof Mob outcome) {
+        if (event.getEntity().hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get()) && event.getOutcome() instanceof Mob outcome) {
             outcome.setNoAi(false);
         }
     }
@@ -393,7 +416,7 @@ public class ModEventHandlers {
     // place blocks, and stops using whatever it was using (without finishing it -- no eating through a stun).
 
     private static boolean isStunnedPlayer(@Nullable Entity entity) {
-        return entity instanceof Player player && player.hasEffect(ModEffects.STUN.get());
+        return entity instanceof Player player && player.hasEffect(com.YqIl1.yqils_arknights.util.BabelEffects.STUN.get());
     }
 
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
@@ -479,29 +502,19 @@ public class ModEventHandlers {
         }
     }
 
-    // ===================== Skill cooldowns wait for the effect to end =====================
-    // When a skill buff leaves a player (runs out, milk, Silence stripping it, death...), record that moment on
-    // every stack of the matching skill item they carry, so the cooldown starts then and not at the nominal end
-    // (see TimedActivation effect-aware variants). One NBT write per buff, not per tick.
+    // ===================== Skill points: keep recovery rate in sync =====================
+    // Every server player tick, each carried skill weapon (main inventory + off hand) updates its stored SP
+    // recovery rate: 0 while paused (its own buff on the player, Typhon's lock), else the player's
+    // skill_recovery attribute. SkillPoints only writes NBT when that rate actually changes.
     @SubscribeEvent
-    public static void onSkillEffectRemoved(MobEffectEvent.Remove event) {
-        if (event.getEffect() != null) skillEffectEnded(event.getEntity(), event.getEffect());
-    }
-
-    @SubscribeEvent
-    public static void onSkillEffectExpired(MobEffectEvent.Expired event) {
-        if (event.getEffectInstance() != null) skillEffectEnded(event.getEntity(), event.getEffectInstance().getEffect());
-    }
-
-    private static void skillEffectEnded(LivingEntity entity, MobEffect effect) {
-        if (entity.level().isClientSide || !(entity instanceof Player player)) return;
+    public static void onSkillPointsTick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || event.player.level().isClientSide) return;
+        Player player = event.player;
         net.minecraft.world.entity.player.Inventory inv = player.getInventory();
         for (java.util.List<net.minecraft.world.item.ItemStack> list : java.util.List.of(inv.items, inv.offhand)) {
             for (net.minecraft.world.item.ItemStack stack : list) {
-                if (stack.getItem() instanceof com.YqIl1.yqils_arknights.item.custom.ActivatableSkillItem skill
-                        && skill.pausingEffect() == effect
-                        && com.YqIl1.yqils_arknights.util.TimedActivation.awaitingEffectEnd(stack, skill.getSkillLastUsedKey())) {
-                    com.YqIl1.yqils_arknights.util.TimedActivation.markEffectEnded(stack, player.level(), skill.getSkillLastUsedKey());
+                if (stack.getItem() instanceof com.YqIl1.yqils_arknights.item.custom.ActivatableSkillItem skill) {
+                    skill.tickSkillPoints(stack, player.level(), player);
                 }
             }
         }
